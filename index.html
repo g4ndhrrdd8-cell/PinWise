@@ -37,14 +37,20 @@ article,aside,dialog{background:#132420;border:1px solid #2e423b;border-radius:1
 #usual{width:85px}#mapbox .row:has(#mapHint){min-height:24px}
 #layerLine{display:flex;justify-content:space-between;gap:6px;align-items:center}#layerLine details{flex:1}
 @media(max-width:780px){#map{height:clamp(275px,40svh,420px)}#right aside{padding:10px 12px}#mapBottom summary{padding:3px 0}#quickGoal{padding:5px 8px}#predictionText{font-size:12px}#right aside .row{margin-bottom:0}#mapbox .row:has(#mapHint){min-height:19px}#yards small{font-size:11px}#yards{padding:4px 0}#mapBottom{padding:4px 12px}#mapSettings:not([open]){display:none}#pick{margin:6px 0}#results{margin:6px 0}.choice{padding:9px 8px}.choice small{font-size:12px}}
-#mapClub{position:absolute;left:10px;bottom:10px;background:#11201dec;color:var(--lime);border:1px solid #ffffff40;border-radius:10px;padding:8px 10px;font-weight:bold;font-size:14px;pointer-events:none}#mapbox #mapSettings[open]{display:block}</style><main>
+#mapClub{position:absolute;left:10px;bottom:10px;background:#11201dec;color:var(--lime);border:1px solid #ffffff40;border-radius:10px;padding:8px 10px;font-weight:bold;font-size:14px;pointer-events:none}#mapbox #mapSettings[open]{display:block}#itinerary{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}#itinerary span{background:#203d35;padding:7px;border-radius:8px;font-size:13px;color:#e5f3eb}#itinerary span:first-child{background:#cbfa66;color:#162711;font-weight:bold}
+#brief{margin-top:8px;font-size:14px;line-height:1.7}#positionForm{border:1px solid #759384;border-radius:12px;padding:10px;margin:6px 0;background:#1c3a31}#useBall{background:#cbfa66;color:#152518;font-weight:bold}#shotTools{display:flex;gap:6px;flex-wrap:wrap}#shotTools button{font-size:12px;padding:6px 8px;min-height:35px}#pinMode[aria-pressed=true]{color:#cbfa66;border-color:#cbfa66}#positionForm .row>*{flex:1}#positionForm label{margin:8px 0}#positionForm button:disabled{opacity:.4}#where{font-size:12px}
+#mapBottom #mapHint{color:#c4f77d}#mapBottom #mapSettings:not([open]){display:none}
+</style><main>
 <div id="pick"><select id="course" aria-label="コース"></select><button id="prev" aria-label="前のホール">‹</button><select id="hole" aria-label="ホール"></select><button id="next" aria-label="次のホール">›</button><select id="tee" aria-label="ティー"></select><select id="green" aria-label="グリーン"></select></div>
 <div id="playPage"><article id="mapbox">
 <div id="mapFrame"><div id="viewport"><canvas id="map"></canvas></div>
 <div id="badge"><h2 id="head"></h2><small id="from"></small></div>
 <div id="mapClub"></div><div id="tools"><button id="locate">◎ GPS</button><button id="zoom">拡大</button><button id="moreMap">表示</button></div></div>
 <div id="yards"><div><small>手前</small><b id="front"></b></div><div><small>センター</small><b id="middle"></b></div><div><small>奥</small><b id="back"></b></div></div>
-<div id="mapBottom"><div id="gps" role="status"></div>
+<div id="mapBottom"><div id="positionForm" hidden>
+<b id="positionInfo"></b><div class="row"><label>次は何打目？<input type="number" id="shotNo" min="2" max="30" required></label><label>ライ<select id="newLie"><option value="1">フェアウェイ</option><option value="2">ラフ</option><option value="3">バンカー</option><option value="0">ティー</option></select></label></div>
+<small id="positionNote"></small><div class="bar"><button id="cancelBall">取消</button><button id="useBall">ここから攻略</button></div></div>
+<div class="row"><b id="where"></b><div id="shotTools"><button id="pinMode">＋ 経由ピン</button><button id="undoBall">1打戻す</button><button id="restart">最初から</button></div></div><div id="gps" role="status"></div>
 <div class="row"><small id="mapHint"></small><button id="undo">戻す</button><button id="clear">全消去</button></div>
 <div id="legs"></div><small id="segmentHint">選択中の区間で攻略案を計算します。</small>
 <details id="mapSettings"><summary>地図の表示・OB編集</summary><div class="row"><label><input type="checkbox" id="features" checked> 地形線</label><label><input type="checkbox" id="cloud" checked> 着弾分布</label></div><div class="row"><label><input type="checkbox" id="photo" checked> 空中写真</label><label><input type="checkbox" id="edges"> 境界候補</label></div>
@@ -54,9 +60,9 @@ article,aside,dialog{background:#132420;border:1px solid #2e423b;border-radius:1
 <small>黄点は着弾予測、赤点は危険側。薄緑の線はコースの曲がりを示す推定線で、フェアウェイの幅は表しません。</small>
 <details><summary>池・OB・注意区域を手動で追加</summary>
 <div class="bar"><select id="mode" aria-label="編集モード"><option>経由ピン</option><option>OB</option><option>池</option><option>注意</option></select><select id="radius" aria-label="半径"><option value="10">半径10 yd</option><option value="20">半径20 yd</option><option value="30">半径30 yd</option></select></div>
-<small>種類を選び、地図上をタップすると円を1つ登録します。ホールごとにこの端末に保存します。</small></details><button id="removeZone">最後の区域を削除</button><p id="hint">地図内をタップして通過ピンを順に追加。T がティー、G がグリーン中心候補です。白線は予定経路です。</p></details></div></article>
-<div id="right"><aside><div class="row"><h2>おすすめの一打</h2><button id="quickGoal"></button></div>
-<div id="predictionText"></div><div id="results"></div>
+<small>種類を選び、地図上をタップすると円を1つ登録します。ホールごとにこの端末に保存します。</small></details><button id="removeZone">最後の区域を削除</button><p id="hint">通常のタップは実際のボール位置です。経由ピンは「＋ 経由ピン」で追加します。位置履歴はページを閉じるか更新すると消えます。T がティー、G がグリーン中心候補です。白線は予定経路です。</p></details></div></article>
+<div id="right"><aside><div class="row"><h2 id="shotTitle"></h2><button id="quickGoal"></button></div>
+<div id="predictionText"></div><div id="brief" aria-live="polite"></div><div id="itinerary"></div><button id="putting" hidden>グリーンの傾斜を見る</button><small id="routeHelp">地図の丸数字は次に打つ位置。各打の距離は高低差を考慮したキャリーの目安。次打以降は無風・通常のライで仮計算。木や障害物を現地で確認してください。</small><div id="results"></div>
 <p id="advice"></p><div id="cue"></div>
 <small>達成率はホール目標以内で上がる試算です。順位には2打以上の超過リスクも反映します。</small>
 <span hidden id="club"></span><span hidden id="play"></span></aside>
@@ -136,6 +142,7 @@ function changeHole(){
  start()
 }
 function start(){
+ loadRound()
  key=physicalHole(idx('hole')).key+'-'+idx('green')
  $('outlineInfo').textContent=h.detailed[idx('green')]?'SMB詳細輪郭 • オン率に反映':'SMB簡略輪郭 • オン率に反映'
  focusPoint=null
@@ -143,7 +150,7 @@ function start(){
  let [a,b]=read(key,geographic(h.greens[idx('green')]))
  $('lat').value=a??'';$('lon').value=b??'';$('gps').textContent='';geo++
  h.tees.forEach((p,i)=>$('tee').options[i].text='T'+(i+1)+' • '+R(dist(p,h.greens[idx('green')]))+' yd')
- key+='-'+idx('tee')+'-pins';pins=read(key,[]);leg=0;settings=[];render()
+ key+='-'+idx('tee')+'-pins';pins=ball()?[]:read(key,[]);leg=0;settings=[];render()
 }
 // Local east/north metric on the WGS84 ellipsoid, in metres per degree.
 function metric(latitude){
@@ -186,15 +193,15 @@ function elev([u,v]){
  return h.lo+(row(j)+(y-j)*(row(Math.min(n-1,j+1))-row(j)))*(h.hi-h.lo)/Math.max(...h.grid)
 }
 function render(){
- points=[h.tees[idx('tee')],...pins,h.greens[idx('green')]]
+ points=[current(),...pins,h.greens[idx('green')]]
  let last=points.at(-1),sum=0,z=elev(last)-elev(points[0])
  $('head').textContent=physicalHole(idx('hole')).label+'　PAR '+h.par
- updateHole();$('legs').replaceChildren()
+ updateHole();shotUI();$('legs').replaceChildren()
  points.slice(1).forEach((p,i)=>{
  let a=points[i],d=dist(a,p),rise=elev(p)-elev(a);sum+=d
- settings[i]??={lie:i?1:0,risk:0,wind:0,speed:0,height:rise.toFixed(1),actual:''}
+ settings[i]??={lie:i?1:(ball()?.lie??0),risk:0,wind:ball()?.wind??0,speed:ball()?.speed??0,height:rise.toFixed(1),actual:''}
  let b=document.createElement('button');b.className=i===leg?'selected':''
- b.textContent=(i?i:'T')+' → '+(p===last?'G':i+1)+'　'+R(d)+' yd　'+(rise>0?'+':'')+rise.toFixed(1)+' m'
+ b.textContent=(i?i:ball()?'現在地':'T')+' → '+(p===last?'G':i+1)+'　'+R(d)+' yd　'+(rise>0?'+':'')+rise.toFixed(1)+' m'
  b.onclick=()=>{leg=i;render()};if(pins.length)$('legs').append(b)
  })
  $('total').textContent='経路 '+R(sum)+' yd　直線 '+R(dist(points[0],last))+' yd'
@@ -209,9 +216,9 @@ function advise(){
  let order=course().map((_,i)=>i).sort((a,b)=>difficulty(course()[b])-difficulty(course()[a]))
  let rank=order.indexOf(idx('hole')),share=n=>Math.floor(n/18)+(rank<((n%18)+18)%18?1:0)
  let parTotal=course().reduce((sum,h)=>sum+h.par,0)
- let score=h.par+share(goal-R(parTotal*18/course().length)),putt=share(putts),left=Math.max(1,score-putt-leg)
+ let score=h.par+share(goal-R(parTotal*18/course().length)),putt=share(putts),left=Math.max(1,score-putt-leg-number()+1)
  $('plan').textContent='目標 '+goal+' 打 ＝ ショット '+(goal-putts)+' ＋ パット '+putts
- $('budget').textContent='このホールは '+score+' 打（'+putt+' パット）を想定。'+(leg+1)+' 打目からオンまで '+left+' 打が目安。'
+ $('budget').textContent='このホールは '+score+' 打（'+putt+' パット）を想定。'+(number()+leg)+' 打目からオンまで '+left+' 打が目安。'
  let {lie,risk,wind,speed,height,actual}=settings[leg],s=clamp(+speed,0,25)
  let d=actual?clamp(+actual,1,900):dist(points[leg],points[leg+1])
  let factor=1+s*[.02,-.012,0,0][wind]+[0,0,.08,.15][lie]
@@ -220,8 +227,13 @@ function advise(){
  let aim=Math.max(1,d*factor+rise*1.094)
  let choices=bag.filter(([k])=>!lie||k!=='DR'&&(lie<2||!['3W','5W'].includes(k))&&(lie<3||['SW','PW','AW'].includes(k)))
  $('quickGoal').textContent='目標 '+goal+' ›'
- const budget=Math.max(1,score-leg)
- $('predictionText').textContent=(leg+1)+'打目　ホール目標 '+score+' 打　•　普段 '+$('usual').value+(adjusted?'　実測 '+d+' yd・高低差 '+rise+' m':'')
+ const budget=Math.max(1,score-leg-number()+1)
+ $('predictionText').textContent=(number()+leg)+'打目　ホール目標 '+score+' 打　•　普段 '+$('usual').value+(adjusted?'　実測 '+d+' yd・高低差 '+rise+' m':'')
+ const onGreen=inside(points[leg],h.outlines[idx('green')])||dist(points[leg],points.at(-1))<1
+ $('routeHelp').hidden=onGreen
+ if(onGreen){
+  $('results').replaceChildren();$('advice').textContent=$('cue').textContent='';prediction=null;planHole(null);$('mapClub').textContent='グリーン';draw();return
+ }
  let options=estimate(choices,{d,aim,factor,wind,s,risk,left,budget})
  displayPlans(options,{lie,risk,wind,s,left})
 }
@@ -229,7 +241,7 @@ function percent(p){return p>.995?'99%超':p<.005?'1%未満':R(p*100)+'%'}
 function displayPlans(options,{lie,risk,wind,s,left}){
  const box=$('results')
  box.replaceChildren()
- const aimText=a=>a.offset?(a.offset<0?'左':'右')+Math.abs(a.offset)+' yd':'目標線上'
+ const aimText=a=>Math.abs(a.side)>=1?(a.side<0?'左':'右')+R(Math.abs(a.side))+' yd':'目標線上'
  const known=zones.some(z=>z.type!=='フェアウェイ')||risk
  const dogleg=!lie&&leg===0&&!pins.length&&h.paths.some(path=>path.some(p=>{
   const [t,g]=[points[0],points.at(-1)]
@@ -238,7 +250,7 @@ function displayPlans(options,{lie,risk,wind,s,left}){
  const cards=[]
  function select(i){
   let a=options[i]
-  prediction=a
+  prediction=a;planHole(a)
   $('mapClub').textContent=a?a.k+' · '+R(a.carry)+' yd':'—'
   cards.forEach((card,j)=>card.setAttribute('aria-pressed',String(i===j)))
   $('club').textContent=a?.k||'—'
@@ -247,7 +259,7 @@ function displayPlans(options,{lie,risk,wind,s,left}){
    $('advice').textContent='有効な候補がありません。OB区域や経由ピンを確認してください。'
    $('cue').textContent='';draw();return
   }
-  let notes=[(a.short?'刻んで次打を残します。':leg===pins.length?'グリーン中央が基準です。':'経由ピンを基準にします。')]
+  let notes=[]
   if(a.carry<a.c-3)notes.push('通常 '+a.c+' yd の番手なので振り幅を抑えます。')
   if(a.recorded)notes.push(a.k+' の実測 '+a.recorded+' 球を反映。')
   if(!zones.some(z=>z.type==='OB'))notes.push('OB境界は未登録です。')
@@ -303,7 +315,9 @@ function estimate(clubs,{d,aim,factor,wind,s,risk,left,budget}){
  const ux=((end[0]-start[0])*mw+(end[1]-start[1])*mh*skew)/length,uy=(end[1]-start[1])*mh*sine/length
  const scale=1,poly=h.outlines[idx('green')]
  const curve=scoringModel(poly)
+ let angle=0
  function project(forward,side){
+  if(angle)[forward,side]=[forward*Math.cos(angle)-side*Math.sin(angle),forward*Math.sin(angle)+side*Math.cos(angle)]
   forward+=length-d
   const v=(uy*forward+ux*side)/sine
   return [start[0]+(ux*forward-uy*side-v*skew)*scale/mw,start[1]+v*scale/mh]
@@ -316,7 +330,13 @@ function estimate(clubs,{d,aim,factor,wind,s,risk,left,budget}){
   const stats=dispersion(k,c,m,w,z)
   const spread=Math.max(1,stats.X*ratio**.75),depth=Math.max(1,stats.Y*ratio**.75)
   const bias=stats.x*ratio,correlated=Math.sqrt(1-stats.r**2)
+  angle=0
   let expected=d*carry/aim
+  if(!actual&&carry<aim-5&&leg===pins.length&&h.paths.length){
+   const toward=alongHole(start,end,expected)
+   const side=carryGuide(toward,start,end)
+   angle=Math.asin(clamp(side/Math.max(1,expected),-.98,.98))
+  }
   if(!actual&&carry<aim&&+height===+((elev(end)-elev(start)).toFixed(1))){
    for(let j=0;j<3;j++){
     const dh=elev(project(expected,0))-elev(start)
@@ -361,7 +381,8 @@ function estimate(clubs,{d,aim,factor,wind,s,risk,left,budget}){
    // An OB returns to this state after two strokes, including the penalty.
    for(let l=2;l<=budget+1;l++)sums[l]+=ob/n*sums[l-2]
    const plan=evaluatePlan(sums.slice(budget-1),n,ob)
-   const candidate={...plan,recorded:stats.count,k,c,carry,offset,route:route/n,remaining:remaining/(n-ob),pen:pen/n,hit:hit/n,short:carry<aim-5,cloud,aimPoint:project(expected,offset)}
+   const landing=project(expected,offset+bias+drift)
+   const candidate={landing,side:carryGuide(project(expected,offset),start,end),...plan,recorded:stats.count,k,c,carry,offset,route:route/n,remaining:remaining/(n-ob),pen:pen/n,hit:hit/n,short:carry<aim-5,cloud,aimPoint:project(expected,offset)}
    alternates.push(candidate)
    if(!best||compare(candidate,best)<0)best=candidate
   }
@@ -425,14 +446,12 @@ function draw(){
   const [x,y]=xy(marker.p);c.fillStyle='#38185e';c.beginPath();c.arc(x,y,10,0,7);c.fill();c.fillStyle='white';c.fillText(marker.code,x,y+4)
  }
  c.restore()
- c.lineWidth=2;c.setLineDash([6,5])
- for(let i=1;i<points.length;i++){
- c.strokeStyle=i===leg+1?'#d4ff60':'white';c.beginPath();c.moveTo(...xy(points[i-1]));c.lineTo(...xy(points[i]));c.stroke()
- }
- c.setLineDash([])
+ drawPlan(c,xy,line)
  points.forEach((p,i)=>{
+ if(!i&&ball())return
  let [x,y]=xy(p);c.fillStyle=i===points.length-1?'#d4ff60':'white';c.beginPath();c.arc(x,y,11,0,7);c.fill();c.fillStyle='#14232b';c.fillText(i===points.length-1?'G':i||'T',x,y+4)
  })
+ drawPosition(c,xy)
 }
 function drawProfile(){
  let [q,w,l]=surface('profile'),a=0,segments=points.slice(1).map((p,i)=>dist(points[i],p)),sum=segments.reduce((x,y)=>x+y,0)||1
@@ -442,9 +461,9 @@ function drawProfile(){
  let p=points[i].map((x,k)=>x+(points[i+1][k]-x)*j/40)
  q.lineTo(10+(w-20)*(a+d*j/40)/sum,l-12-(l-36)*(elev(p)-h.lo)/(h.hi-h.lo))
  }a+=d
- });q.stroke();q.fillStyle='white';q.fillText('T '+R(elev(points[0]))+' m',49,16);q.fillText('G '+R(elev(points.at(-1)))+' m',w-49,16)
+ });q.stroke();q.fillStyle='white';q.fillText((ball()?'現在 ':'T ')+R(elev(points[0]))+' m',49,16);q.fillText('G '+R(elev(points.at(-1)))+' m',w-49,16)
 }
-function edit(){save(key,pins);settings.length=pins.length;leg=Math.min(leg,pins.length);render()}
+function edit(){if(!ball())save(key,pins);settings.length=pins.length;leg=Math.min(leg,pins.length);render()}
 $('map').onclick=e=>{
  let [left,w,l,top]=rect,u=(e.offsetX-left)/w,v=(e.offsetY-top)/l
  if(u<0||u>1||v<0||v>1){$("mapHint").textContent="明るいホール内をタップしてください";return}
@@ -452,6 +471,7 @@ $('map').onclick=e=>{
  if(idx('mode')&&u>=0&&u<=1&&v>=0&&v<=1){
  zones.push({p:[u,v],type:$('mode').value,r:+$('radius').value});save(zoneKey,zones);$('mode').selectedIndex=0;advise();return
  }
+ if(!routeMode){geo++;$('gps').textContent='';propose([u,v],'ピン');return}
  if(u>=0&&u<=1&&v>=0&&v<=1&&dist([u,v],points.at(-2))>2&&dist([u,v],points.at(-1))>2){leg=pins.length;settings.length=leg;pins.push([u,v]);edit()}
 }
 $('undo').onclick=()=>{pins.pop();edit()};$('clear').onclick=()=>{pins=[];edit()}
@@ -468,16 +488,20 @@ $('save').onclick=()=>{let p=coords();if(p){save(key.split('-'+idx('tee')+'-pins
 for(let id of ['lat','lon'])$(id).oninput=()=>{geo++;$('gps').textContent=''}
 $('locate').onclick=()=>{
  let p=coords();if(!p)return
+ clearPending();routeMode=false;$('mode').selectedIndex=$('editKind').selectedIndex=0;draft=[];shotUI();draw()
  let token=++geo,show=s=>{if(token===geo)$('gps').textContent=s}
  if(!navigator.geolocation||!isSecureContext)return show('HTTPSなど位置情報を使える環境で開いてください。')
  show('測位中…')
  navigator.geolocation.getCurrentPosition(({coords:c})=>{
  if(token!==geo)return
- gpsPoint=mapLocation(c.latitude,c.longitude);draw()
+ const fix=mapLocation(c.latitude,c.longitude)
  const [north,east]=metric((p[0]+c.latitude)/2)
  let d=Math.hypot((c.latitude-p[0])*north,(c.longitude-p[1])*east)
  if(d>10000){const r=Math.PI/180;d=12742000*Math.asin(Math.sqrt(Math.sin((p[0]-c.latitude)*r/2)**2+Math.cos(p[0]*r)*Math.cos(c.latitude*r)*Math.sin((p[1]-c.longitude)*r/2)**2))}
- show('中心まで '+R(d/.9144)+' yd（水平距離）• GPS精度 約'+R(c.accuracy)+' m'+(d>1200?'　コースと座標を確認してください。':''))
+ if(fix&&fix.every(v=>v>=0&&v<=1)){
+  show('');propose(fix,'GPS',c.accuracy);return
+ }
+ show('地図の範囲外です。ピンで位置を指定してください。中心まで '+R(d/.9144)+' yd（水平距離）• GPS精度 約'+R(c.accuracy)+' m'+(d>1200?'　コースと座標を確認してください。':''))
  },()=>show('測位できません。位置情報の許可と受信状況を確認してください。'),{enableHighAccuracy:true,timeout:15000})
 }
 $('rawTags').onchange=$('features').onchange=$('cloud').onchange=draw
@@ -550,8 +574,8 @@ $('finishShape').onclick=()=>{
  if(draft.length<3){$('editMsg').textContent='境界の頂点を3点以上指定してください。';return}
  addShape($('editKind').value,[...draft,draft[0]])
 }
-$('editKind').onchange=()=>{draft=[];$('mode').selectedIndex=0;$('editMsg').textContent='';draw()}
-$('mode').onchange=()=>{draft=[];$('editKind').selectedIndex=0;draw()}
+$('editKind').onchange=()=>{clearPending();routeMode=false;shotUI();draft=[];$('mode').selectedIndex=0;$('editMsg').textContent='';draw()}
+$('mode').onchange=()=>{clearPending();routeMode=false;shotUI();draft=[];$('editKind').selectedIndex=0;draw()}
 $('dropPoint').onclick=()=>{draft.pop();$('editMsg').textContent=draft.length+' 点を選択';draw()}
 $('photo').onchange=$('edges').onchange=draw
 $('anchor').onclick=()=>{
@@ -986,6 +1010,178 @@ function scoringModel(poly){
 function evaluatePlan(values,n,ob){
  const better=values[0]/n,meet=values[1]/n,avoid=values[2]/n
  return {better,meet,blow:1-avoid,utility:.65*meet+.25*avoid+.10*better,ob:ob/n}
+}
+
+// Keep positions in memory only. A planned waypoint never counts as a played shot.
+const rounds=new Map()
+let round,positionKey,pending=null,journey=[],routeMode=false
+function loadRound(){
+ positionKey=physicalHole(idx('hole')).key+'-T'+idx('tee')
+ if(!rounds.has(positionKey))rounds.set(positionKey,[])
+ round=rounds.get(positionKey);pending=null;routeMode=false
+ $('positionForm').hidden=true;gpsPoint=null;journey=[]
+}
+function ball(){return round.at(-1)}
+function number(){return ball()?.number||1}
+function current(){return ball()?.p||h.tees[idx('tee')]}
+function shotUI(){
+ $('shotTitle').textContent=ball()?number()+'打目からの攻略':'ティーショット前の攻略'
+ $('where').textContent=ball()?number()+'打目 • '+['ティー','フェアウェイ','ラフ','バンカー'][settings[0]?.lie??ball().lie]:'ティーから'
+ $('undoBall').hidden=$('restart').hidden=!ball()
+ $('pinMode').textContent=routeMode?'経由ピンを追加中':'＋ 経由ピン'
+ $('pinMode').setAttribute('aria-pressed',String(routeMode))
+ $('mapHint').textContent=routeMode?'狙いたい地点をタップ':'打った後は、ボール位置を地図でタップ'
+ $('from').textContent=(leg?'経由点 '+leg:ball()?'現在地':'ティー')+' から • yd'
+ $('locate').textContent='◎ GPS'
+}
+function clearPending(){
+ geo++;pending=null;gpsPoint=null;$('positionForm').hidden=true;$('gps').textContent=''
+}
+function propose(p,source,accuracy=null){
+ if(!p||!p.every(v=>Number.isFinite(v)&&v>=0&&v<=1)){
+  clearPending();$('gps').textContent='ホール範囲外です。ホール選択と位置を確認してください。';draw();return
+ }
+ const previous=pending
+ pending={p,source,accuracy}
+ $('positionForm').hidden=false
+ if(!previous){
+  $('shotNo').value=number()+1
+  $('newLie').selectedIndex=0
+ }
+ const g=points.at(-1)
+ $('positionInfo').textContent=source+' • 中心まで '+R(dist(p,g))+' yd'+(accuracy===null?'':' • 精度 約'+Math.ceil(accuracy)+' m')
+ $('positionNote').textContent=(accuracy>15?'GPSの誤差が大きいため地図で位置を修正してください。':inside(p,h.outlines[idx('green')])?'グリーン上の候補です。':'地図を再タップすると位置を直せます。')
+ $('useBall').disabled=accuracy>15
+ draw()
+ $('positionForm').scrollIntoView({block:'nearest'})
+}
+function reroute(){
+ clearPending();routeMode=false;leg=0;pins=ball()?[]:read(key,[])
+ settings=[];journey=[]
+ $('editKind').selectedIndex=$('mode').selectedIndex=0;draft=[]
+ $('map').classList.remove('zoomed');$('zoom').textContent='拡大'
+ render()
+}
+$('useBall').onclick=()=>{
+ if(!pending||pending.accuracy>15||!$('shotNo').reportValidity())return
+ round.push({...pending,lie:+$('newLie').value,number:+$('shotNo').value,wind:settings[0].wind,speed:settings[0].speed})
+ reroute()
+ $('mapFrame').scrollIntoView({block:'nearest'})
+}
+$('cancelBall').onclick=()=>{clearPending();draw()}
+$('undoBall').onclick=()=>{round.pop();reroute()}
+$('restart').onclick=()=>{round.length=0;reroute()}
+$('pinMode').onclick=()=>{
+ clearPending();routeMode=!routeMode;draft=[];$('editKind').selectedIndex=$('mode').selectedIndex=0;shotUI();draw()
+}
+function atHazard(p){
+ return zones.some(z=>z.type!=='フェアウェイ'&&(z.poly?inside(p,z.poly):dist(p,z.p)<=z.r))
+}
+// Intersect the estimated course centre line with the club's range circle.
+function alongHole(from,to,range){
+ const length=dist(from,to)
+ if(range>=length||length<1)return to
+ let spine=[from]
+ if(from[1]>to[1]+.04&&to===points.at(-1)){
+  spine.push(...h.paths.flat().filter(p=>p[1]<from[1]-.015&&p[1]>to[1]+.015).sort((a,b)=>b[1]-a[1]))
+ }
+ spine.push(to)
+ for(let j=1;j<spine.length;j++){
+  if(dist(from,spine[j])<range)continue
+  const a=spine[j-1],b=spine[j]
+  let lo=0,hi=1
+  const mix=t=>a.map((x,i)=>x+(b[i]-x)*t)
+  for(let i=0;i<16;i++){
+   const mid=(lo+hi)/2
+   if(dist(from,mix(mid))<range)lo=mid;else hi=mid
+  }
+  return mix((lo+hi)/2)
+ }
+ return to
+}
+function carryGuide(a,start,goal){
+ const direct=dist(start,goal),range=dist(start,a),across=dist(a,goal)
+ if(direct<1||range<1)return 0
+ const sign=Math.sign((goal[0]-start[0])*(a[1]-start[1])-(goal[1]-start[1])*(a[0]-start[0]))
+ return sign*Math.sqrt(Math.max(0,range*range-((direct*direct+range*range-across*across)/(2*direct))**2))
+}
+function remainingRoute(from,to){
+ const clubs=bag.filter(([k])=>k!=='DR').sort((a,b)=>a[1]-b[1])
+ const max=clubs.at(-1)[1],out=[]
+ let p=from
+ for(let i=0;i<8&&dist(p,to)>2;i++){
+  const distance=dist(p,to),need=distance+1.094*(elev(to)-elev(p))
+  let reach=need<=max?distance:Math.min(max,Math.max(distance/2,distance-85))
+  let point=alongHole(p,to,reach)
+  let candidate=null
+  for(let attempt=0;attempt<12;attempt++){
+   const yards=dist(p,point),carry=Math.max(1,yards+1.094*(elev(point)-elev(p)))
+   if(carry<=max+.5&&!atHazard(point)&&dist(point,to)<distance-1){
+    const club=clubs.find(([,c])=>c>=carry-.5)||clubs.at(-1)
+    candidate={p:point,k:club[0],carry,yards};break
+   }
+   reach-=Math.max(6,carry-max)
+   if(reach<5)break
+   point=alongHole(p,to,reach)
+  }
+  if(!candidate)break
+  out.push(candidate);p=candidate.p
+ }
+ return out
+}
+function planHole(a){
+ const goal=points.at(-1),start=points[leg],to=points[leg+1]
+ const panel=$('itinerary');panel.replaceChildren()
+ journey=[]
+ if(inside(start,h.outlines[idx('green')])||dist(start,goal)<1){
+  $('brief').textContent='グリーンに到達。中心まで約'+R(dist(start,goal)*.9144)+' m。実際のカップ位置と傾斜を確認しましょう。'
+  $('putting').hidden=false;return
+ }
+ $('putting').hidden=true
+ if(!a){$('brief').textContent='狙い先を決められません。危険区域と経由点を確認してください。';return}
+ let p=a.short?a.landing:to
+ const first={p,k:a.k,carry:a.carry,yards:dist(start,p)}
+ journey=[first]
+ for(const target of points.slice(leg+1)){
+  const extra=remainingRoute(p,target)
+  if(extra.length){journey.push(...extra);p=extra.at(-1).p}
+  if(dist(p,target)>2)break
+ }
+ const side=carryGuide(first.p,start,goal)
+ const shape=R(Math.abs(side))>=6?(side<0?'左':'右')+'寄りへ':'中央方向へ'
+ const delta=elev(goal)-elev(start)
+ const tip=atHazard(first.p)?'着弾候補が登録区域内です。別案を選んでください。':
+  dist(p,goal)>2?'経路の途中に確認が必要です。経由ピンで狙い先を指定してください。':
+  first.p===goal?'グリーン中央を狙います。':
+  (ball()?'今の位置から':'ティーから')+shape+'。まず'+a.k+'で進み、約'+R(dist(first.p,goal))+' ydを残す計画です。'
+ $('brief').textContent=(settings[leg].lie===3?'まずバンカーからの脱出を優先。':round.length&&settings[leg].lie===2?'ラフからは芝の抵抗に注意。':'')+tip+(Math.abs(delta)>=3?' 全体で約'+R(Math.abs(delta))+' mの'+(delta>0?'上り。':'下り。'):'')
+ journey.forEach((item,i)=>{
+  const tag=document.createElement('span')
+  tag.textContent=(number()+leg+i)+'打目 '+item.k+' '+R(item.carry)+' yd'
+  panel.append(tag)
+ })
+}
+$('putting').onclick=()=>page('greenPage')
+function drawPlan(c,xy,line){
+ if(journey.length){
+  const coords=[points[leg],...journey.map(j=>j.p)]
+  c.setLineDash([6,5])
+  for(let i=1;i<coords.length;i++)line(coords.slice(i-1,i+1),i===1?'#e2ff80':'#ffffffef',2.4)
+  c.setLineDash([])
+  journey.forEach((item,i)=>{
+   if(dist(item.p,points.at(-1))<2)return
+   let [x,y]=xy(item.p)
+   c.fillStyle='#143f34';c.beginPath();c.arc(x,y,10,0,7);c.fill()
+   c.strokeStyle='white';c.lineWidth=1;c.stroke();c.fillStyle='white';c.fillText(i+1+number()+leg+'',x,y+4)
+  })
+ }
+}
+function drawPosition(c,xy){
+ const p=pending?.p||ball()?.p
+ if(!p)return
+ const [x,y]=xy(p)
+ c.fillStyle=pending?'#fb9839':'#138dec';c.beginPath();c.arc(x,y,10,0,7);c.fill();c.strokeStyle='white';c.lineWidth=2;c.stroke()
+ c.fillStyle='white';c.beginPath();c.arc(x,y,3,0,7);c.fill()
 }
 
 function page(id){
